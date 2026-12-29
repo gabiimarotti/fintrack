@@ -334,7 +334,7 @@ function openPanel(key, index) {
     perfil: "Meu perfil",
     metas: "Metas de economia",
     avisos: "Pendências do mês",
-    categorias: "Categorias",
+    categorias: "Contas e categorias",
   };
   $("#title").textContent = titles[key];
   content.replaceChildren();
@@ -347,19 +347,7 @@ function openPanel(key, index) {
       items.filter((item) => item.situacao === "PENDENTE"),
     );
   if (key === "categorias") {
-    for (const c of panel.categorias) {
-      const row = node("div", c.nome, "row");
-      row.append(
-        node(
-          "small",
-          (c.tipo === "RECEITA" ? "Receita" : "Despesa") +
-            (c.ativa ? "" : " • Arquivada"),
-        ),
-      );
-      content.append(row);
-    }
-    if (!panel.categorias.length)
-      content.append(node("p", "Nenhuma categoria cadastrada."));
+    setupCadastros();
   }
   if (key === "perfil" || key === "metas") {
     if (key === "perfil") form.elements.nome.value = $("#name").textContent;
@@ -388,6 +376,147 @@ function openPanel(key, index) {
   }
   dialog.showModal();
 }
+function setupCadastros() {
+  const catList = $("#catList");
+  const accList = $("#accList");
+  const catForm = $("#catForm");
+  const accForm = $("#accForm");
+  accForm.elements.dataReferencia.value = today;
+
+  function renderLists() {
+    catList.replaceChildren();
+    for (const c of panel.categorias) {
+      const row = node("div", "", "row");
+      const info = node("div", c.nome, "info");
+      info.append(
+        node(
+          "small",
+          (c.tipo === "RECEITA" ? "Receita" : "Despesa") +
+            (c.ativa ? "" : " • Arquivada"),
+        ),
+      );
+      row.append(info);
+      if (c.ativa) {
+        const btn = node("button", "Arquivar", "danger");
+        btn.type = "button";
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            await request("/api/categorias/" + c.id, { method: "DELETE" });
+            await load();
+            renderLists();
+            notify("Categoria arquivada.");
+          } catch (error) {
+            notify(error.message);
+            btn.disabled = false;
+          }
+        };
+        row.append(btn);
+      }
+      catList.append(row);
+    }
+    if (!panel.categorias.length)
+      catList.append(node("p", "Nenhuma categoria cadastrada."));
+
+    accList.replaceChildren();
+    for (const a of panel.contas) {
+      const row = node("div", "", "row");
+      const info = node("div", a.nome, "info");
+      const ref = a.data_referencia
+        ? String(a.data_referencia).split("-").reverse().join("/")
+        : "";
+      info.append(
+        node(
+          "small",
+          [
+            a.saldo_inicial !== undefined
+              ? "Inicial " + money(Number(a.saldo_inicial))
+              : null,
+            ref ? "Ref. " + ref : null,
+            a.ativa ? null : "Arquivada",
+          ]
+            .filter(Boolean)
+            .join(" • "),
+        ),
+      );
+      row.append(info);
+      if (a.ativa) {
+        const btn = node("button", "Arquivar", "danger");
+        btn.type = "button";
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            await request("/api/contas/" + a.id, { method: "DELETE" });
+            await load();
+            renderLists();
+            notify("Conta arquivada.");
+          } catch (error) {
+            notify(error.message);
+            btn.disabled = false;
+          }
+        };
+        row.append(btn);
+      }
+      accList.append(row);
+    }
+    if (!panel.contas.length)
+      accList.append(node("p", "Nenhuma conta cadastrada."));
+  }
+
+  catForm.onsubmit = async (event) => {
+    event.preventDefault();
+    const btn = catForm.querySelector("button");
+    const err = catForm.querySelector("p[role=alert]");
+    err.textContent = "";
+    btn.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(catForm));
+      await request("/api/categorias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      catForm.reset();
+      await load();
+      renderLists();
+      notify("Categoria adicionada.");
+    } catch (error) {
+      err.textContent = error.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  accForm.onsubmit = async (event) => {
+    event.preventDefault();
+    const btn = accForm.querySelector("button");
+    const err = accForm.querySelector("p[role=alert]");
+    err.textContent = "";
+    btn.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(accForm));
+      data.saldoInicial = data.saldoInicial.replace(",", ".");
+      await request("/api/contas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      accForm.reset();
+      accForm.elements.saldoInicial.value = "0,00";
+      accForm.elements.dataReferencia.value = today;
+      await load();
+      renderLists();
+      notify("Conta adicionada.");
+    } catch (error) {
+      err.textContent = error.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  renderLists();
+}
+
 function action(label, callback, css = "") {
   const button = node("button", label, css);
   button.type = "button";

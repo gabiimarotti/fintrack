@@ -89,7 +89,7 @@
           <button data-open="metas"><i data-icon="pig"></i>Metas</button>
           <a href="#graficos"><i data-icon="chart"></i>Estatísticas</a>
           <button data-open="categorias">
-            <i data-icon="tag"></i>Categorias
+            <i data-icon="tag"></i>Cadastros
           </button>
         </div>
         <button id="rules">Gerenciar recorrências e feriados →</button>
@@ -249,6 +249,51 @@
             name="atual"
         /></label>
         <button class="primary">Salvar meta</button>
+      </form></template
+    >
+    <template id="categorias"
+      ><h3>Categorias</h3>
+      <div id="catList"></div>
+      <form id="catForm">
+        <label
+          >Nova categoria<input
+            name="nome"
+            required
+            maxlength="100"
+            placeholder="Ex. Transporte"
+        /></label>
+        <label
+          >Tipo<select name="tipo">
+            <option value="DESPESA">Despesa</option>
+            <option value="RECEITA">Receita</option>
+          </select></label
+        >
+        <p role="alert"></p>
+        <button class="primary">Adicionar categoria</button>
+      </form>
+      <h3>Contas</h3>
+      <div id="accList"></div>
+      <form id="accForm">
+        <label
+          >Nova conta<input
+            name="nome"
+            required
+            maxlength="100"
+            placeholder="Ex. Carteira"
+        /></label>
+        <label
+          >Saldo inicial (R$)<input
+            name="saldoInicial"
+            inputmode="decimal"
+            required
+            pattern="-?[0-9]+([,.][0-9]{1,2})?"
+            value="0,00"
+        /></label>
+        <label
+          >Data de referência<input type="date" name="dataReferencia" required
+        /></label>
+        <p role="alert"></p>
+        <button class="primary">Adicionar conta</button>
       </form></template
     >
     <template id="perfil"

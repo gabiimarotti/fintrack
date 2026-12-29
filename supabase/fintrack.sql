@@ -120,7 +120,7 @@ GRANT INSERT, UPDATE ON lancamento, recorrencia TO fintrack_app;
 GRANT INSERT ON contrato TO fintrack_app;
 GRANT INSERT, DELETE ON feriado TO fintrack_app;
 -- O PostgreSQL exige permissão de UPDATE para as leituras FOR SHARE.
-GRANT UPDATE (ativa) ON conta, categoria TO fintrack_app;
+GRANT INSERT, UPDATE (ativa) ON conta, categoria TO fintrack_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA fintrack TO fintrack_app;
 ALTER ROLE fintrack_app SET search_path = fintrack, pg_catalog;
 

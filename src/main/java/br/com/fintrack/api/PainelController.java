@@ -85,7 +85,7 @@ class PainelController {
                 AND l.data_liquidacao BETWEEN c.data_referencia AND ?
             ), 0)), 0) FROM conta c WHERE c.ativa AND c.data_referencia <= ?
             """, BigDecimal.class, hoje, hoje);
-        var contas = jdbc.queryForList("SELECT id, nome, ativa FROM conta ORDER BY nome, id");
+        var contas = jdbc.queryForList("SELECT id, nome, saldo_inicial, data_referencia, ativa FROM conta ORDER BY nome, id");
         var categorias = jdbc.queryForList("SELECT id, nome, tipo, ativa FROM categoria ORDER BY nome, id");
         var totais = jdbc.queryForList("""
             SELECT tipo, categoria_id, SUM(valor) AS total FROM lancamento
