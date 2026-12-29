@@ -4,9 +4,9 @@ Projeto de aprendizado para construir um gerenciador financeiro pessoal local co
 
 ## Estado atual
 
-Requisitos e rascunhos de telas registrados. O domínio Java representa contas, categorias e lançamentos, com quitação, reversão, armazenamento em memória, totais mensais e saldo por conta. Todo lançamento começa pendente. O método `quitar(data)` registra a data real, recusa datas futuras e impede quitação repetida. O exemplo de console e os testes usam dados fictícios. Servidor, interface e persistência ainda serão implementados.
+Requisitos e rascunhos de telas registrados. O domínio Java representa contas, categorias e lançamentos, com quitação, reversão, armazenamento em memória, totais mensais e saldo por conta. Todo lançamento começa pendente. O método `quitar(data)` registra a data real, recusa datas futuras e impede quitação repetida. O exemplo de console e os testes usam dados fictícios. A [API local](docs/api.md) cadastra e consulta lançamentos no MySQL via JDBC.
 
-Para compilar com JDK 17 ou superior, execute na raiz do projeto
+Para compilar apenas o console e seus testes com JDK 17 ou superior, execute na raiz do projeto
 
 ```sh
 javac -encoding UTF-8 -d build/classes src/main/java/br/com/fintrack/*.java src/test/java/br/com/fintrack/*.java
@@ -28,7 +28,7 @@ java -cp build/classes br.com.fintrack.ContaCategoriaTest
 
 O construtor inicial de quatro argumentos foi mantido para os exercícios anteriores e marcado como obsoleto. Esses lançamentos têm conta e categoria nulas, continuam nos totais mensais e ficam fora do saldo por conta. O exemplo principal já utiliza o construtor completo. O cadastro futuro deverá exigir os vínculos e definir a migração dos registros antigos.
 
-A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. A [etapa 5](sql/README.md) inclui o modelo MySQL, dados fictícios e consultas verificadas. O próximo passo é implementar o repositório JDBC. Cancelamento e edição serão incorporados ao ciclo de vida dos títulos.
+A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. A [etapa 5](sql/README.md) inclui o modelo MySQL, dados fictícios e consultas verificadas. A etapa 6 adiciona a API Spring Boot. Cancelamento e edição serão incorporados ao ciclo de vida dos títulos.
 
 O fluxo aprovado usa o botão **Salvar**, seguido de uma pergunta sobre confirmar o pagamento. A quitação ocorre somente na tela de confirmação, com a data real. No parcelamento, o sistema divide o valor integral pela quantidade de parcelas, preservando o total e distribuindo os centavos restantes nas primeiras parcelas.
 
