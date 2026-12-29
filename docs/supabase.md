@@ -20,4 +20,4 @@ Informe o host, a referência e a senha quando solicitado. A senha fica invisív
 
 Para iniciar sem digitar os dados novamente, salve os três valores em [Codespaces secrets](https://github.com/settings/codespaces), limitados ao repositório fintrack, com os nomes FINTRACK_DB_HOST, FINTRACK_PROJECT_REF e FINTRACK_DB_PASSWORD. Pare e reabra o Codespace após a alteração. Nunca inclua credenciais em commits.
 
-Use Ctrl+C para parar o aplicativo e interrompa o Codespace quando terminar. Os dados permanecem no Supabase. Se a conexão falhar, confira se o projeto está ativo, o modo é Session pooler e o host pertence ao projeto correto. Mantenha a verificação TLS habilitada.
+Use Ctrl+C para parar o aplicativo e interrompa o Codespace quando terminar. Os dados permanecem no Supabase. Se a conexão falhar, confira se o projeto está ativo, o modo é Session pooler e o host pertence ao projeto correto. Mantenha o TLS habilitado (`sslmode=require`).
