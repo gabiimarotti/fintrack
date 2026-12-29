@@ -49,7 +49,7 @@ let panel,
   loading,
   timer;
 let hidden = localStorage.ftHidden === "true";
-let goals = JSON.parse(localStorage.ftGoals || "[]");
+let goals = [];
 const money = (value) => (hidden ? "••••" : brl.format(value));
 const palette = [
   "#f47f50",
@@ -87,6 +87,7 @@ async function load() {
     if (current.signal.aborted) return;
     panel = result;
     items = [...panel.extrato].reverse();
+    goals = panel.metas || [];
     $("#bell").disabled = $(".add").disabled = false;
     render();
   } catch (error) {
@@ -349,29 +350,66 @@ function openPanel(key, index) {
   if (key === "categorias") {
     setupCadastros();
   }
-  if (key === "perfil" || key === "metas") {
-    if (key === "perfil") form.elements.nome.value = $("#name").textContent;
-    else {
-      showGoals($("#allGoals"), true);
-      if (index !== undefined) {
-        for (const [field, value] of Object.entries(goals[index]))
-          form.elements[field].value = value;
-        $("#title").textContent = "Editar meta";
-      }
-    }
+  if (key === "perfil") {
+    form.elements.nome.value = $("#name").textContent;
     form.onsubmit = (event) => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (!data.nome.trim()) return form.elements.nome.focus();
-      if (key === "perfil") {
-        localStorage.ftName = data.nome.trim();
-        profile();
-      } else {
-        goals[index ?? goals.length] = data;
-        localStorage.ftGoals = JSON.stringify(goals);
-        showGoals($("#goals"), false);
-      }
+      localStorage.ftName = data.nome.trim();
+      profile();
       dialog.close();
+    };
+  }
+  if (key === "metas") {
+    showGoals($("#allGoals"), true);
+    const editing = index !== undefined ? goals[index] : null;
+    if (editing) {
+      form.elements.nome.value = editing.nome;
+      form.elements.alvo.value = editing.alvo;
+      form.elements.atual.value = editing.atual;
+      $("#title").textContent = "Editar meta";
+      action(
+        "Remover meta",
+        async () => {
+          try {
+            await request("/api/metas/" + editing.id, { method: "DELETE" });
+            await load();
+            dialog.close();
+            notify("Meta removida.");
+          } catch (error) {
+            form.querySelector("p[role=alert]").textContent = error.message;
+          }
+        },
+        "danger",
+      );
+    }
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const btn = form.querySelector("button");
+      const err = form.querySelector("p[role=alert]");
+      err.textContent = "";
+      const data = Object.fromEntries(new FormData(form));
+      if (!data.nome.trim()) return form.elements.nome.focus();
+      btn.disabled = true;
+      try {
+        await request("/api/metas" + (editing ? "/" + editing.id : ""), {
+          method: editing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: data.nome.trim(),
+            alvo: data.alvo,
+            atual: data.atual,
+          }),
+        });
+        await load();
+        dialog.close();
+        notify(editing ? "Meta atualizada." : "Meta salva.");
+      } catch (error) {
+        err.textContent = error.message;
+      } finally {
+        btn.disabled = false;
+      }
     };
   }
   dialog.showModal();

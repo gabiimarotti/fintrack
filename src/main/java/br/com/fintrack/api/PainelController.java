@@ -27,7 +27,8 @@ class PainelController {
     record Painel(BigDecimal saldo, List<Map<String, Object>> contas,
                   List<Map<String, Object>> categorias, List<Map<String, Object>> totais,
                   List<LancamentoDto> extrato, Map<String, Indicador> indicadores,
-                  List<String> recorrenciasFaltantes, LocalDate hoje) {}
+                  List<String> recorrenciasFaltantes, LocalDate hoje,
+                  List<Map<String, Object>> metas) {}
 
     record Indicador(BigDecimal valor, List<LancamentoDto> itens) {
         static Indicador somar(List<LancamentoDto> itens) {
@@ -99,7 +100,8 @@ class PainelController {
                   WHERE l.recorrencia_id = r.id AND l.mes_referencia = ?)
             ORDER BY r.descricao, r.id
             """, String.class, mes.atDay(1), mes.atDay(1), mes.atDay(1));
+        var metas = jdbc.queryForList("SELECT id, nome, alvo, atual FROM meta ORDER BY id");
         return new Painel(saldo, contas, categorias, totais, lancamentos.listar(mes),
-            resumir(lancamentos.movimentos(mes), mes, hoje), faltantes, hoje);
+            resumir(lancamentos.movimentos(mes), mes, hoje), faltantes, hoje, metas);
     }
 }

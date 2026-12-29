@@ -75,6 +75,14 @@ CREATE TABLE contrato (
     primeiro_vencimento DATE NOT NULL
 );
 
+CREATE TABLE meta (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    alvo DECIMAL(15,2) NOT NULL CHECK (alvo > 0),
+    atual DECIMAL(15,2) NOT NULL DEFAULT 0 CHECK (atual >= 0),
+    CHECK (CHAR_LENGTH(TRIM(nome)) > 0)
+);
+
 ALTER TABLE lancamento
     ADD recorrencia_id CHAR(36),
     ADD mes_referencia DATE,
@@ -119,6 +127,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA fintrack TO fintrack_app;
 GRANT INSERT, UPDATE ON lancamento, recorrencia TO fintrack_app;
 GRANT INSERT ON contrato TO fintrack_app;
 GRANT INSERT, DELETE ON feriado TO fintrack_app;
+GRANT INSERT, UPDATE, DELETE ON meta TO fintrack_app;
 -- O PostgreSQL exige permissão de UPDATE para as leituras FOR SHARE.
 GRANT INSERT, UPDATE (ativa) ON conta, categoria TO fintrack_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA fintrack TO fintrack_app;
