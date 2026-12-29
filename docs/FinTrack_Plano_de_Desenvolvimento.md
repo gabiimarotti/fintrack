@@ -416,7 +416,7 @@ As etapas seguem dependências técnicas e de aprendizado. Não há prazo fixo: 
 
 ### Etapa 5 Modelar e consultar o MySQL
 
-**Próximo incremento definido em 28/12/2026:** preparar o modelo relacional de `conta`, `categoria` e `lancamento`, com identificadores, chaves estrangeiras e valores `DECIMAL(15,2)`. Criar um script de estrutura numerado, dados fictícios separados e consultas de conferência para totais mensais e saldo por conta. Os vínculos de conta e categoria serão obrigatórios no banco. Antes da execução, conferir a versão e a disponibilidade do MySQL. Validar que referências inválidas são recusadas e que os resultados SQL coincidem com os exemplos Java. A conexão Java/JDBC será o incremento seguinte, após essa validação.
+**Implementação em 28/12/2026** — [Modelo e scripts SQL](../sql/README.md) testados no MySQL 8.4.13. As consultas reproduziram os totais da etapa 1 e os saldos do exemplo Java antes e depois da reversão. O banco recusou conta e categoria inexistentes, categoria incompatível, valor zero e duas combinações inválidas de situação e liquidação. A etapa 6 começa pela conexão JDBC e pelo mapeamento dos identificadores de conta, categoria e lançamento.
 
 **Objetivo:** transformar o domínio em dados relacionais.
 

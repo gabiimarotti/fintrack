@@ -28,7 +28,7 @@ java -cp build/classes br.com.fintrack.ContaCategoriaTest
 
 O construtor inicial de quatro argumentos foi mantido para os exercícios anteriores e marcado como obsoleto. Esses lançamentos têm conta e categoria nulas, continuam nos totais mensais e ficam fora do saldo por conta. O exemplo principal já utiliza o construtor completo. O cadastro futuro deverá exigir os vínculos e definir a migração dos registros antigos.
 
-A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. O próximo passo do plano é modelar o MySQL. Cancelamento e edição serão incorporados ao ciclo de vida dos títulos.
+A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. A [etapa 5](sql/README.md) inclui o modelo MySQL, dados fictícios e consultas verificadas. O próximo passo é implementar o repositório JDBC. Cancelamento e edição serão incorporados ao ciclo de vida dos títulos.
 
 O fluxo aprovado usa o botão **Salvar**, seguido de uma pergunta sobre confirmar o pagamento. A quitação ocorre somente na tela de confirmação, com a data real. No parcelamento, o sistema divide o valor integral pela quantidade de parcelas, preservando o total e distribuindo os centavos restantes nas primeiras parcelas.
 
