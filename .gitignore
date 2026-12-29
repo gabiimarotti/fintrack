@@ -34,3 +34,7 @@ Thumbs.db
 Desktop.ini
 
 # Scripts SQL e dados fictícios intencionais devem ser versionados.
+
+# Exportações locais do FinTrack
+fintrack-*.sql*
+fintrack_demo-*.sql*

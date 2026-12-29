@@ -37,12 +37,12 @@ class RecorrenciaController {
                 try {
                     total += service.recuperar(id, YearMonth.now());
                 } catch (RuntimeException erro) {
-                    LOG.error("Falha ao gerar ocorrências da regra {}", id, erro);
+                    LOG.error("Falha na geração mensal ({})", erro.getClass().getSimpleName());
                 }
             }
             LOG.info("Lançamentos mensais gerados: {}", total);
         } catch (RuntimeException erro) {
-            LOG.error("Confira a conexão e a migração 005_recorrencias.sql", erro);
+            LOG.error("Confira a conexão e a migração 005_recorrencias.sql ({})", erro.getClass().getSimpleName());
         }
     }
 

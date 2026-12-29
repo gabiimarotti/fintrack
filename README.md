@@ -1,5 +1,9 @@
 # FinTrack
 
+[Guia de instalação, execução e recuperação no Windows](docs/uso-local.md)
+
+No PowerShell 7, use `./scripts/iniciar.ps1` após preparar a base pessoal. Para a demonstração, use `./scripts/iniciar.ps1 -Banco fintrack_demo`.
+
 ## Painel web
 
 **Atualização do banco** — Execute a migração 005 e as [permissões adicionais](docs/api.md#recorrências-e-contratos) antes de iniciar o servidor. No botão +, escolha a frequência para registrar uma assinatura mensal, salário ou despesa parcelada.
