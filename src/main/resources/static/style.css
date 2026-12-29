@@ -593,3 +593,22 @@ form select {
   margin-top: 12px;
   min-height: 42px;
 }
+#rules {
+  display: block;
+  margin: 16px auto 0;
+  font-size: 14px;
+}
+.preview {
+  max-height: 180px;
+  overflow: auto;
+}
+.preview:empty,
+.hint:empty {
+  display: none;
+}
+#content .row {
+  overflow-wrap: anywhere;
+}
+#content .row button {
+  flex: none;
+}

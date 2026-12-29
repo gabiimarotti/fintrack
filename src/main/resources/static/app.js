@@ -424,6 +424,207 @@ async function save(form, path, method, data, message) {
   }
 }
 
+function schedule(form) {
+  const fields = form.elements;
+  const submit = form.querySelector("button");
+  const preview = form.querySelector(".preview");
+  const id = crypto.randomUUID();
+  let approved;
+  fields.inicio.value = month.value;
+  fields.dia.value = Number(fields.vencimento.value.slice(-2));
+  function refresh() {
+    const mode = fields.modo.value;
+    const monthly = mode === "mensal" || mode === "salario";
+    const split = mode === "parcelado";
+    if (split || mode === "salario") {
+      fields.tipo.value = split ? "DESPESA" : "RECEITA";
+      fields.tipo.onchange();
+    }
+    fields.tipo.disabled = split || mode === "salario";
+    for (const [name, visible] of Object.entries({
+      inicio: monthly,
+      fim: monthly,
+      dia: mode === "mensal",
+      quantidade: split,
+      vencimento: !monthly,
+    })) {
+      const field = fields[name];
+      field.closest("label").hidden = !visible;
+      field.required = visible && name !== "fim";
+      field.disabled = !visible;
+    }
+    fields.valor.closest("label").firstChild.textContent = split
+      ? "Valor integral (R$)"
+      : "Valor (R$)";
+    fields.vencimento.closest("label").firstChild.textContent = split
+      ? "Primeiro vencimento"
+      : "Vencimento";
+    form.querySelector(".hint").textContent = split
+      ? "Confira as parcelas antes de salvar. Todas serão criadas como pendentes."
+      : monthly
+        ? "Gera pendências do mês inicial até o atual, respeitando o fim. Meses futuros serão gerados ao começar." +
+          (mode === "salario"
+            ? " Sábados contam. Domingos e feriados cadastrados ficam de fora."
+            : "")
+        : "";
+    submit.textContent = split ? "Ver prévia" : "Salvar";
+  }
+  fields.modo.onchange = refresh;
+  form.oninput = () => {
+    approved = null;
+    preview.replaceChildren();
+    if (fields.modo.value === "parcelado") submit.textContent = "Ver prévia";
+  };
+  refresh();
+  return async (data) => {
+    const mode = fields.modo.value;
+    delete data.modo;
+    if (mode === "unico") return false;
+    const split = mode === "parcelado";
+    data.id = id;
+    if (split) {
+      delete data.tipo;
+      data.quantidade = Number(data.quantidade);
+    } else {
+      data.tipo = fields.tipo.value;
+      data.fim ||= null;
+      data.dia = mode === "salario" ? null : Number(data.dia);
+    }
+    const body = JSON.stringify(data);
+    const showPreview = split && approved !== body;
+    const path = split
+      ? "contratos" + (showPreview ? "/previa" : "")
+      : "recorrencias";
+    const error = form.querySelector("[role=alert]");
+    error.textContent = "";
+    submit.disabled = $("#close").disabled = true;
+    dialog.oncancel = (event) => event.preventDefault();
+    const controls = Array.from(fields).filter((field) => !field.disabled);
+    controls.forEach((field) => (field.disabled = true));
+    try {
+      const result = await request("/api/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      if (showPreview) {
+        approved = body;
+        preview.replaceChildren(
+          ...result.map((p) =>
+            node(
+              "p",
+              p.numero +
+                " • " +
+                p.vencimento.split("-").reverse().join("/") +
+                " • " +
+                brl.format(p.valor),
+            ),
+          ),
+        );
+        submit.textContent = "Confirmar parcelas";
+        submit.scrollIntoView({ block: "nearest" });
+      } else {
+        dialog.close();
+        month.value = split ? data.vencimento.slice(0, 7) : data.inicio;
+        $("#filter").value = "";
+        location.hash = "extrato";
+        await load();
+        notify(result + " lançamento(s) gerado(s).");
+      }
+    } catch (e) {
+      error.textContent = e.message;
+    } finally {
+      controls.forEach((field) => (field.disabled = false));
+      submit.disabled = $("#close").disabled = false;
+      dialog.oncancel = null;
+    }
+    return true;
+  };
+}
+
+async function manageRules() {
+  $("#title").textContent = "Recorrências e feriados";
+  content.replaceChildren(node("p", "Carregando…"));
+  if (!dialog.open) dialog.showModal();
+  const marker = content.firstChild;
+  try {
+    const [rules, dates] = await Promise.all([
+      request("/api/recorrencias"),
+      request("/api/feriados"),
+    ]);
+    if (content.firstChild !== marker) return;
+    content.replaceChildren(node("h3", "Regras mensais"));
+    async function change(path, method) {
+      try {
+        await request(path, { method });
+        if (dialog.open && content.contains(calendar)) manageRules();
+      } catch (e) {
+        feedback.textContent = e.message;
+      }
+    }
+    if (!rules.length)
+      content.append(node("p", "Use + e selecione uma frequência mensal."));
+    for (const rule of rules) {
+      const row = node("div", "", "row");
+      const info = node(
+        "div",
+        rule.descricao + " • " + money(rule.valor),
+        "info",
+      );
+      info.append(
+        node(
+          "small",
+          (rule.dia ? "Dia " + rule.dia : "5º dia útil") +
+            " • " +
+            rule.inicio.slice(0, 7) +
+            " até " +
+            (rule.fim?.slice(0, 7) || "sem término"),
+        ),
+      );
+      const stop = node("button", "Encerrar", "danger");
+      stop.onclick = () => {
+        if (
+          confirm(
+            "Encerrar esta regra? Os lançamentos já gerados serão preservados.",
+          )
+        )
+          change("/api/recorrencias/" + rule.id, "DELETE");
+      };
+      row.append(info, stop);
+      content.append(row);
+    }
+    const calendar = node("form", "");
+    const input = node("input", "");
+    input.type = "date";
+    input.required = true;
+    input.ariaLabel = "Data do feriado";
+    const feedback = node("p", "");
+    feedback.role = "alert";
+    calendar.append(
+      node("h3", "Feriados locais"),
+      node("p", "Mudanças afetam apenas novas previsões."),
+      input,
+      node("button", "Adicionar feriado", "primary"),
+      feedback,
+    );
+    calendar.onsubmit = (e) => {
+      e.preventDefault();
+      change("/api/feriados/" + input.value, "PUT");
+    };
+    content.append(calendar);
+    for (const date of dates) {
+      const row = node("div", date.split("-").reverse().join("/"), "row");
+      const remove = node("button", "Remover");
+      remove.onclick = () => change("/api/feriados/" + date, "DELETE");
+      row.append(remove);
+      content.append(row);
+    }
+  } catch (e) {
+    if (content.firstChild === marker) content.textContent = e.message;
+  }
+}
+$("#rules").onclick = manageRules;
+
 function setupEntry(form, item) {
   const fields = form.elements;
   fields.vencimento.value =
@@ -451,6 +652,11 @@ function setupEntry(form, item) {
   }
   fields.tipo.onchange();
   if (item) fields.categoriaId.value = item.categoriaId;
+  let submitSchedule;
+  if (!item) {
+    fields.tipo.closest("label").before($("#schedule").content.cloneNode(true));
+    submitSchedule = schedule(form);
+  }
   form.onsubmit = async (event) => {
     event.preventDefault();
     const button = form.querySelector("button");
@@ -459,6 +665,7 @@ function setupEntry(form, item) {
     data.valor = data.valor.replace(",", ".");
     data.contaId = Number(data.contaId);
     data.categoriaId = Number(data.categoriaId);
+    if (submitSchedule && (await submitSchedule(data))) return;
     await save(
       form,
       item ? "/" + item.id : "",

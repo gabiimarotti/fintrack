@@ -23,7 +23,7 @@ class LancamentoService {
         return dados.inserir(validar(novo), novo.contaId(), novo.categoriaId());
     }
 
-    private Lancamento validar(LancamentoDto.Novo novo) {
+    Lancamento validar(LancamentoDto.Novo novo) {
         if (novo.contaId() == null || novo.categoriaId() == null) {
             throw new IllegalArgumentException("Informe contaId e categoriaId.");
         }

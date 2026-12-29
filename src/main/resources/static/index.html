@@ -91,6 +91,7 @@
             <i data-icon="tag"></i>Categorias
           </button>
         </div>
+        <button id="rules">Gerenciar recorrências e feriados →</button>
         <div class="columns">
           <section id="graficos">
             <h2>Análise de gastos</h2>
@@ -182,6 +183,29 @@
         <button class="primary">Salvar</button>
       </form></template
     >
+    <template id="schedule"
+      ><label
+        >Frequência<select name="modo">
+          <option value="unico">Uma vez</option>
+          <option value="mensal">Mensal</option>
+          <option value="salario">Salário · 5º dia útil</option>
+          <option value="parcelado">Despesa parcelada</option>
+        </select></label
+      ><label hidden>Mês inicial<input type="month" name="inicio" /></label
+      ><label hidden
+        >Mês final (opcional)<input type="month" name="fim" /></label
+      ><label hidden
+        >Dia do vencimento<input
+          type="number"
+          name="dia"
+          min="1"
+          max="31" /></label
+      ><label hidden
+        >Quantidade de parcelas<input type="number" name="quantidade" min="1"
+      /></label>
+      <p class="hint"></p>
+      <div class="preview"></div
+    ></template>
     <template id="metas"
       ><p>Metas salvas neste navegador.</p>
       <div id="allGoals"></div>

@@ -21,9 +21,12 @@ SOURCE sql/001_estrutura.sql
 SOURCE sql/002_exemplo.sql
 SOURCE sql/003_consultas.sql
 SOURCE sql/004_transacao.sql
+SOURCE sql/005_recorrencias.sql
 ```
 
 Execute a estrutura e a carga uma vez por banco vazio. Repetir a carga duplica os exemplos. O COMMIT confirma os seis registros de outubro. As consultas e o exercício de transação podem ser repetidos.
+
+A migração 005 acrescenta as tabelas de recorrências, contratos e feriados e os vínculos opcionais dos lançamentos. Para atualizar um banco com a estrutura anterior, execute apenas 005 uma vez e aplique as [permissões da API](../docs/api.md).
 
 ## Conferência
 

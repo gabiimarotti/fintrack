@@ -1,6 +1,6 @@
 # API local do FinTrack
 
-Use JDK 21, Maven 3.9 e MySQL 8.4. Prepare o banco fintrack_demo com os dois primeiros [scripts SQL](../sql/README.md). No MySQL, crie o usuário local com uma senha própria gerada pelo servidor. Guarde a senha exibida para iniciar a aplicação.
+Use JDK 21, Maven 3.9 e MySQL 8.4. Prepare o banco fintrack_demo com os scripts 001, 002 (opcional) e 005 do [guia SQL](../sql/README.md). Aplique também as permissões da seção de recorrências abaixo. No MySQL, crie o usuário local com uma senha própria gerada pelo servidor. Guarde a senha exibida para iniciar a aplicação.
 
 ```sql
 CREATE USER 'fintrack_app'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
@@ -55,3 +55,23 @@ Abra um lançamento no extrato para consultar suas ações. Depois de salvar, fe
 | POST /api/lancamentos/{id}/cancelamento | Cancela um pendente e preserva seu histórico. |
 
 Cada alteração bloqueia a linha durante a transação. Uma transição incompatível retorna 409. Um ID inexistente retorna 404. Para editar ou cancelar um lançamento quitado, primeiro reverta a quitação.
+
+## Recorrências e contratos
+
+Antes de iniciar esta versão, selecione o banco do FinTrack no MySQL e execute [005_recorrencias.sql](../sql/005_recorrencias.sql) uma vez após a estrutura inicial. Em um banco existente, mantenha os lançamentos e pule a carga de exemplos. Execute as permissões abaixo com a conta administradora, ajustando os nomes se necessário.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON fintrack_demo.recorrencia TO 'fintrack_app'@'localhost';
+GRANT SELECT, INSERT ON fintrack_demo.contrato TO 'fintrack_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON fintrack_demo.feriado TO 'fintrack_app'@'localhost';
+```
+
+Em **+ → Frequência**, escolha uma das opções.
+
+- **Mensal** cria um lançamento pendente por mês, do início até o mês atual ou o fim informado, inclusive. O dia 31 vira o último dia em meses mais curtos.
+- **Salário** cria receitas para o quinto dia útil, contando sábados e excluindo domingos e feriados cadastrados. Configure as datas em **Gerenciar recorrências e feriados** antes de criar a regra.
+- **Despesa parcelada** divide o total em centavos, distribui a sobra entre as primeiras parcelas e mostra a prévia. Só a confirmação grava o contrato e todas as parcelas pendentes.
+
+O servidor verifica as regras ao iniciar e diariamente à meia-noite no seu fuso local. O log registra a quantidade recuperada. A geração ignora vínculos arquivados. O mês de referência continua o mesmo quando você edita o vencimento pelo extrato. Alterar valores e datas no extrato só afeta aquela ocorrência. Feriados novos afetam apenas previsões futuras ainda não geradas. Encerrar uma regra mantém o histórico e interrompe novas gerações. Para mudar o padrão, encerre a regra e cadastre outra a partir do próximo mês.
+
+As requisições de criação usam um UUID por formulário. Reenviar o mesmo identificador retorna 409. A chave única de regra e mês preserva inclusive registros cancelados. Contratos têm uma chave própria por número de parcela e não entram na verificação mensal.
