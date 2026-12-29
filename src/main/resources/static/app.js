@@ -245,10 +245,34 @@ function render() {
     : "";
   if (!paid) $("#legend").append(node("p", "Nenhuma despesa paga neste mês."));
   showGoals($("#goals"), false);
-  const filtered = items.filter(
-    (item) => !$("#filter").value || item.tipo === $("#filter").value,
-  );
+  syncFilterOptions();
+  const typeFilter = $("#filter").value;
+  const catFilter = $("#filterCategory").value;
+  const accFilter = $("#filterAccount").value;
+  const statusFilter = $("#filterStatus").value;
+  const filtered = items.filter((item) => {
+    if (typeFilter && item.tipo !== typeFilter) return false;
+    if (catFilter && String(item.categoriaId) !== catFilter) return false;
+    if (accFilter && String(item.contaId) !== accFilter) return false;
+    if (statusFilter === "ATRASADO") {
+      return item.situacao === "PENDENTE" && item.vencimento < panel.hoje;
+    }
+    if (statusFilter && item.situacao !== statusFilter) return false;
+    return true;
+  });
   showRows($("#rows"), full ? filtered : filtered.slice(0, 4));
+}
+function syncFilterOptions() {
+  const fill = (select, label, rows) => {
+    const prev = select.value;
+    select.replaceChildren(new Option(label, ""));
+    for (const row of rows) {
+      select.add(new Option(row.nome + (row.ativa ? "" : " (arquivada)"), String(row.id)));
+    }
+    if ([...select.options].some((opt) => opt.value === prev)) select.value = prev;
+  };
+  fill($("#filterCategory"), "Todas as categorias", panel.categorias);
+  fill($("#filterAccount"), "Todas as contas", panel.contas);
 }
 function category(id) {
   return panel.categorias.find((c) => c.id === id)?.nome || "Sem categoria";
@@ -678,6 +702,9 @@ async function save(form, path, method, data, message) {
     });
     month.value = item.vencimento.slice(0, 7);
     $("#filter").value = "";
+    $("#filterCategory").value = "";
+    $("#filterAccount").value = "";
+    $("#filterStatus").value = "";
     location.hash = "extrato";
     await load();
     if (!path) details(item, true);
@@ -952,7 +979,11 @@ document
   .forEach((el) => (el.onclick = () => openPanel(el.dataset.open)));
 $("#close").onclick = () => dialog.close();
 $("#retry").onclick = load;
-$("#filter").onchange = render;
+$("#filter").onchange =
+  $("#filterCategory").onchange =
+  $("#filterAccount").onchange =
+  $("#filterStatus").onchange =
+    render;
 $("#eye").onclick = () => {
   hidden = !hidden;
   localStorage.ftHidden = hidden;

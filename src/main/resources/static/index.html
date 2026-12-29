@@ -141,10 +141,25 @@
       <section id="extrato">
         <div class="line">
           <h2 id="listTitle">Últimas transações</h2>
+        </div>
+        <div class="filters">
           <select id="filter" aria-label="Filtrar por tipo">
             <option value="">Todos os tipos</option>
             <option value="DESPESA">Despesas</option>
             <option value="RECEITA">Receitas</option>
+          </select>
+          <select id="filterCategory" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+          <select id="filterAccount" aria-label="Filtrar por conta">
+            <option value="">Todas as contas</option>
+          </select>
+          <select id="filterStatus" aria-label="Filtrar por situação">
+            <option value="">Todas as situações</option>
+            <option value="PENDENTE">Pendente</option>
+            <option value="ATRASADO">Atrasado</option>
+            <option value="QUITADO">Quitado</option>
+            <option value="CANCELADO">Cancelado</option>
           </select>
         </div>
         <div class="card">

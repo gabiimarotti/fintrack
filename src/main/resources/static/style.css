@@ -345,6 +345,15 @@ progress {
 #extrato > .line {
   align-items: baseline;
 }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.filters select {
+  flex: 1 1 140px;
+}
 .badge {
   width: 39px;
   height: 39px;
