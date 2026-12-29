@@ -19,7 +19,7 @@ fi
 : "${FINTRACK_DB_PASSWORD:?Senha obrigatória}"
 export FINTRACK_DB_PASSWORD
 export FINTRACK_DB_USER="fintrack_app.$FINTRACK_PROJECT_REF"
-export FINTRACK_DB_URL="jdbc:postgresql://$FINTRACK_DB_HOST:5432/postgres?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+export FINTRACK_DB_URL="jdbc:postgresql://$FINTRACK_DB_HOST:5432/postgres?sslmode=require"
 export SPRING_DATASOURCE_HIKARI_SCHEMA=fintrack
 export SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=3
 exec docker run --rm -i -p 127.0.0.1:8080:8080 \
