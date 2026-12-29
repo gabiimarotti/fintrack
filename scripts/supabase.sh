@@ -19,6 +19,12 @@ fi
 : "${FINTRACK_DB_PASSWORD:?Senha obrigatória}"
 export FINTRACK_DB_PASSWORD
 export FINTRACK_DB_USER="fintrack_app.$FINTRACK_PROJECT_REF"
+if [[ ${1:-} == --verificar ]]; then
+  export PGPASSWORD="$FINTRACK_DB_PASSWORD"
+  exec docker run --rm -i -e PGPASSWORD -e PGSSLMODE=require \
+    postgres:17-bookworm psql -v ON_ERROR_STOP=1 -X -w -h "$FINTRACK_DB_HOST" -p 5432 \
+    -U "$FINTRACK_DB_USER" -d postgres < scripts/verificar-supabase.sql
+fi
 export FINTRACK_DB_URL="jdbc:postgresql://$FINTRACK_DB_HOST:5432/postgres?sslmode=require"
 export SPRING_DATASOURCE_HIKARI_SCHEMA=fintrack
 export SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=3

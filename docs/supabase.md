@@ -21,3 +21,7 @@ Informe o host, a referência e a senha quando solicitado. A senha fica invisív
 Para iniciar sem digitar os dados novamente, salve os três valores em [Codespaces secrets](https://github.com/settings/codespaces), limitados ao repositório fintrack, com os nomes FINTRACK_DB_HOST, FINTRACK_PROJECT_REF e FINTRACK_DB_PASSWORD. Pare e reabra o Codespace após a alteração. Nunca inclua credenciais em commits.
 
 Use Ctrl+C para parar o aplicativo e interrompa o Codespace quando terminar. Os dados permanecem no Supabase. Se a conexão falhar, confira se o projeto está ativo, o modo é Session pooler e o host pertence ao projeto correto. Mantenha o TLS habilitado (`sslmode=require`).
+
+## Verificar um banco já instalado
+
+Execute `bash scripts/supabase.sh --verificar` no terminal do Codespaces. Use a senha de fintrack_app, nunca um token pessoal. O teste usa uma transação somente de leitura e mostra o usuário, o esquema, as permissões de leitura e as contagens das seis tabelas. Na instalação de exemplo há uma conta, quatro categorias e seis lançamentos. Se já cadastrou dados, as quantidades podem variar. Para abrir a aplicação após o teste, execute `bash scripts/supabase.sh` sem argumentos.
