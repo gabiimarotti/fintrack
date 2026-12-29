@@ -75,12 +75,12 @@ class PainelController {
     @Transactional(readOnly = true)
     public Painel consultar(@RequestParam("mes") YearMonth mes) {
         if (mes.getYear() < 1000 || mes.getYear() > 9999) {
-            throw new IllegalArgumentException("Ano fora do intervalo do MySQL.");
+            throw new IllegalArgumentException("Ano fora do intervalo permitido.");
         }
         LocalDate hoje = LocalDate.now();
         BigDecimal saldo = jdbc.queryForObject("""
             SELECT COALESCE(SUM(c.saldo_inicial + COALESCE((
-                SELECT SUM(IF(l.tipo = 'RECEITA', l.valor, -l.valor))
+                SELECT SUM(CASE WHEN l.tipo = 'RECEITA' THEN l.valor ELSE -l.valor END)
                 FROM lancamento l WHERE l.conta_id = c.id AND l.situacao = 'QUITADO'
                 AND l.data_liquidacao BETWEEN c.data_referencia AND ?
             ), 0)), 0) FROM conta c WHERE c.ativa AND c.data_referencia <= ?

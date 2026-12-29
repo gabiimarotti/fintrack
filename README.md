@@ -1,5 +1,7 @@
 # FinTrack
 
+[Executar com Supabase e GitHub Codespaces](docs/supabase.md)
+
 [Guia de instalação, execução e recuperação no Windows](docs/uso-local.md)
 
 No PowerShell 7, use `./scripts/iniciar.ps1` após preparar a base pessoal. Para a demonstração, use `./scripts/iniciar.ps1 -Banco fintrack_demo`.

@@ -42,7 +42,7 @@ class RecorrenciaController {
             }
             LOG.info("Lançamentos mensais gerados: {}", total);
         } catch (RuntimeException erro) {
-            LOG.error("Confira a conexão e a migração 005_recorrencias.sql ({})", erro.getClass().getSimpleName());
+            LOG.error("Confira a conexão e a instalação das tabelas de recorrência ({})", erro.getClass().getSimpleName());
         }
     }
 
@@ -68,7 +68,11 @@ class RecorrenciaController {
 
     @PutMapping("/feriados/{data}")
     int adicionar(@PathVariable("data") LocalDate data) {
-        return jdbc.update("INSERT INTO feriado VALUES (?) ON DUPLICATE KEY UPDATE data_local = ?", data, data);
+        try {
+            return jdbc.update("INSERT INTO feriado (data_local) VALUES (?)", data);
+        } catch (DuplicateKeyException existente) {
+            return 0;
+        }
     }
 
     @DeleteMapping("/feriados/{data}")

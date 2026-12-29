@@ -37,7 +37,7 @@ class LancamentoService {
             throw new IllegalArgumentException("Valor acima do limite da conta.");
         }
         if (item.getVencimento().getYear() > 9999) {
-            throw new IllegalArgumentException("Ano fora do intervalo do MySQL.");
+            throw new IllegalArgumentException("Ano fora do intervalo permitido.");
         }
         return item;
     }
@@ -77,7 +77,7 @@ class LancamentoService {
 
     List<LancamentoDto> listar(YearMonth mes) {
         if (mes.getYear() < 1000 || mes.getYear() > 9999) {
-            throw new IllegalArgumentException("Ano fora do intervalo do MySQL.");
+            throw new IllegalArgumentException("Ano fora do intervalo permitido.");
         }
         return dados.listar(mes);
     }

@@ -38,7 +38,7 @@ class LancamentoJdbc {
             var comando = conexao.prepareStatement("""
                 INSERT INTO lancamento (descricao, tipo, valor, vencimento, conta_id, categoria_id)
                 VALUES (?, ?, ?, ?, ?, ?)
-                """, Statement.RETURN_GENERATED_KEYS);
+                """, new String[]{"id"});
             comando.setString(1, item.getDescricao());
             comando.setString(2, item.getTipo().name());
             comando.setBigDecimal(3, item.getValor());
