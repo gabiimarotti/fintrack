@@ -54,3 +54,9 @@ O histórico Git local foi iniciado na branch `main`. O repositório público é
 Credenciais, dados financeiros reais, backups e arquivos ativos do MySQL não devem ser versionados. Scripts de estrutura do banco e dados fictícios poderão ser versionados após revisão.
 
 Os registros financeiros de uso real ficarão no MySQL local. Salvar um lançamento não enviará informações ao GitHub. Dados reais também não devem aparecer em documentação, imagens ou exemplos públicos.
+
+## Resumo mensal
+
+Selecione o mês no topo e abra um cartão ou uma categoria para conferir os lançamentos. O realizado subtrai as despesas pagas das receitas recebidas pela data de liquidação. O previsto adiciona as receitas pendentes e subtrai as despesas pendentes com vencimento no mês. O painel avisa sobre recorrências ainda sem lançamento.
+
+Pendências anteriores aparecem separadamente. Os indicadores de atraso abrangem pendências vencidas antes de hoje até o fim do mês consultado, inclusive as anteriores. Uma pendência pode aparecer nas duas listas e não deve ser somada novamente. O saldo disponível hoje acompanha as contas ativas independentemente do mês selecionado.

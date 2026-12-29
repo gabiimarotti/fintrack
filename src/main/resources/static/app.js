@@ -83,19 +83,109 @@ async function load() {
   $("#bell").disabled = $(".add").disabled = true;
   try {
     const options = { signal: current.signal };
-    const result = await Promise.all([
-      request("/api/dashboard" + query, options),
-      request("/api/lancamentos" + query, options),
-    ]);
+    const result = await request("/api/dashboard" + query, options);
     if (current.signal.aborted) return;
-    [panel, items] = result;
-    items.reverse();
+    panel = result;
+    items = [...panel.extrato].reverse();
     $("#bell").disabled = $(".add").disabled = false;
     render();
   } catch (error) {
     if (!current.signal.aborted) $("#error").hidden = false;
   }
 }
+const labels = {
+  recebido: "Recebido",
+  pago: "Pago",
+  aReceber: "A receber",
+  aPagar: "A pagar",
+  realizado: "Resultado realizado",
+  previsto: "Resultado previsto",
+  anterioresReceber: "A receber de meses anteriores",
+  anterioresPagar: "A pagar de meses anteriores",
+  receberAtrasado: "Receitas em atraso",
+  pagarAtrasado: "Despesas em atraso",
+};
+function breakdown(label, value, rows) {
+  $("#title").textContent = label;
+  const header = node("div", "", "summary");
+  header.append(
+    node("strong", money(value)),
+    node(
+      "p",
+      $("#period").textContent + " • " + rows.length + " lançamento(s)",
+    ),
+  );
+  const list = node("div", "");
+  showRows(list, rows);
+  content.replaceChildren(header, list);
+  dialog.showModal();
+}
+function openTotal(key) {
+  const total = panel.indicadores[key];
+  breakdown(labels[key], total.valor, total.itens);
+}
+document
+  .querySelectorAll("[data-total]")
+  .forEach((el) => (el.onclick = () => openTotal(el.dataset.total)));
+function renderSummary() {
+  const totals = panel.indicadores;
+  $("#summaryPeriod").textContent = $("#period").textContent;
+  $("#noMovements").hidden = totals.previsto.itens.length > 0;
+  const metrics = $("#metrics");
+  metrics.replaceChildren();
+  for (const key of [
+    "recebido",
+    "pago",
+    "aReceber",
+    "aPagar",
+    "realizado",
+    "previsto",
+  ]) {
+    const button = node("button", "", "card metric");
+    button.append(
+      node("span", labels[key]),
+      node("strong", money(totals[key].valor)),
+    );
+    button.onclick = () => openTotal(key);
+    metrics.append(button);
+  }
+  const missing = panel.recorrenciasFaltantes;
+  $("#missing").hidden = !missing.length;
+  $("#missing").textContent =
+    "Fora da previsão • Recorrências ainda não geradas — " + missing.join(", ");
+  const due = panel.extrato.filter((i) => i.situacao === "PENDENTE");
+  if (due.length) showRows($("#due"), due);
+  else
+    $("#due").replaceChildren(
+      node("p", "Nenhum vencimento pendente neste mês."),
+    );
+  const earlier = $("#earlier");
+  earlier.replaceChildren();
+  for (const key of [
+    "anterioresReceber",
+    "anterioresPagar",
+    "receberAtrasado",
+    "pagarAtrasado",
+  ]) {
+    const total = totals[key];
+    if (!total.itens.length) continue;
+    const link = node("button", "", "row");
+    link.append(
+      node("span", labels[key]),
+      node("b", money(total.valor) + " ›"),
+    );
+    link.onclick = () => openTotal(key);
+    earlier.append(link);
+  }
+  if (totals.receberAtrasado.itens.length || totals.pagarAtrasado.itens.length)
+    earlier.append(
+      node(
+        "p",
+        "Atrasos incluem pendências vencidas antes de hoje até o fim do mês selecionado, inclusive de meses anteriores.",
+      ),
+    );
+}
+
 function render() {
   const full = location.hash === "#extrato";
   $("#dashboard").hidden = full;
@@ -108,18 +198,15 @@ function render() {
       a.classList.toggle("active", a.hash === (location.hash || "#inicio")),
     );
   const expenses = panel.totais.filter((t) => t.tipo === "DESPESA");
-  const sum = (rows) =>
-    rows.reduce((total, row) => total + Math.round(row.total * 100), 0) / 100;
-  const paid = sum(expenses);
+  const paid = panel.indicadores.pago.valor;
   $("#balance").textContent = money(panel.saldo);
   $("#expense").textContent = money(paid);
-  $("#income").textContent = money(
-    sum(panel.totais.filter((t) => t.tipo === "RECEITA")),
-  );
+  $("#income").textContent = money(panel.indicadores.recebido.valor);
   $("#eye").ariaLabel = hidden ? "Mostrar valores" : "Ocultar valores";
   $("#period").textContent = new Date(
     month.value + "-01T12:00",
   ).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  renderSummary();
   $("#bell").classList.toggle(
     "pending",
     items.some((item) => item.situacao === "PENDENTE"),
@@ -129,11 +216,23 @@ function render() {
   const stops = expenses.map((item, index) => {
     const color = palette[index % palette.length];
     const percent = (item.total / paid) * 100;
-    const row = node("div", "", "row");
+    const row = node("button", "", "row categoryRow");
+    row.onclick = () =>
+      breakdown(
+        category(item.categoria_id),
+        item.total,
+        panel.indicadores.pago.itens.filter(
+          (entry) => entry.categoriaId === item.categoria_id,
+        ),
+      );
     const dot = node("span", "", "dot");
     dot.style.background = color;
     const info = node("div", category(item.categoria_id), "info");
-    info.append(node("small", money(item.total)));
+    const bar = node("progress");
+    bar.max = 100;
+    bar.value = percent;
+    bar.style.accentColor = color;
+    info.append(node("small", money(item.total)), bar);
     row.append(dot, info, node("b", Math.round(percent) + "%"));
     $("#legend").append(row);
     const stop = color + " " + start + "% " + (start + percent) + "%";
@@ -163,7 +262,7 @@ function showRows(target, rows) {
     const credit = item.tipo === "RECEITA";
     const row = node("button", "", credit ? "row entry green" : "row entry");
     row.onclick = () => details(item);
-    const late = item.situacao === "PENDENTE" && item.vencimento < today;
+    const late = item.situacao === "PENDENTE" && item.vencimento < panel.hoje;
     row.classList.toggle("late", late);
     row.classList.toggle("cancelled", item.situacao === "CANCELADO");
     const badge = node("i", "", "badge");
@@ -179,7 +278,13 @@ function showRows(target, rows) {
         "small",
         [
           category(item.categoriaId),
-          item.vencimento.split("-").reverse().join("/"),
+          "Venc. " + item.vencimento.split("-").reverse().join("/"),
+          ...(item.dataLiquidacao
+            ? [
+                "Liquidação " +
+                  item.dataLiquidacao.split("-").reverse().join("/"),
+              ]
+            : []),
           status[item.situacao],
         ].join(" • "),
       ),

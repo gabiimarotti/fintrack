@@ -81,6 +81,15 @@ class LancamentoJdbc {
         return bloquear(id);
     }
 
+    List<LancamentoDto> movimentos(YearMonth mes) {
+        return jdbc.query("""
+            SELECT * FROM lancamento
+            WHERE (situacao = 'QUITADO' AND data_liquidacao BETWEEN ? AND ?)
+               OR (situacao = 'PENDENTE' AND vencimento <= ?)
+            ORDER BY COALESCE(data_liquidacao, vencimento), id
+            """, this::ler, mes.atDay(1), mes.atEndOfMonth(), mes.atEndOfMonth());
+    }
+
     private LancamentoDto ler(ResultSet rs, int linha) throws SQLException {
         return new LancamentoDto(rs.getLong("id"), rs.getString("descricao"),
             TipoLancamento.valueOf(rs.getString("tipo")), rs.getBigDecimal("valor"),

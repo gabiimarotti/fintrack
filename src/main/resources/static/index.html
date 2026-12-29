@@ -78,8 +78,9 @@
           </div>
           <strong id="balance">—</strong>
           <div class="chips">
-            <span>↑ Receitas <b id="income">—</b></span
-            ><span>↓ Despesas <b id="expense">—</b></span>
+            <button data-total="recebido">
+              ↑ Receitas <b id="income">—</b></button
+            ><button data-total="pago">↓ Despesas <b id="expense">—</b></button>
           </div>
           <a href="#extrato">Ver extrato detalhado　→</a>
         </section>
@@ -92,6 +93,25 @@
           </button>
         </div>
         <button id="rules">Gerenciar recorrências e feriados →</button>
+        <section aria-labelledby="monthlyTitle">
+          <div class="line">
+            <h2 id="monthlyTitle">Resumo mensal</h2>
+            <span id="summaryPeriod"></span>
+          </div>
+          <p id="noMovements" hidden>
+            Sem movimentos realizados ou pendentes neste mês.
+          </p>
+          <div class="metrics" id="metrics"></div>
+          <p class="hint">
+            O previsto inclui as pendências do mês e o resultado realizado.
+          </p>
+          <p id="missing" hidden></p>
+          <div class="card pending" id="pending">
+            <h3>Vencimentos do mês</h3>
+            <div id="due"></div>
+            <div id="earlier"></div>
+          </div>
+        </section>
         <div class="columns">
           <section id="graficos">
             <h2>Análise de gastos</h2>
