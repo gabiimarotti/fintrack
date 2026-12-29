@@ -57,6 +57,30 @@ class LancamentoJdbc {
             """, this::ler, mes.atDay(1), mes.atEndOfMonth());
     }
 
+    LancamentoDto bloquear(long id) {
+        return jdbc.queryForObject("SELECT * FROM lancamento WHERE id = ? FOR UPDATE", this::ler, id);
+    }
+
+    LocalDate referencia(long contaId) {
+        return jdbc.queryForObject("SELECT data_referencia FROM conta WHERE id = ? FOR SHARE",
+            LocalDate.class, contaId);
+    }
+
+    LancamentoDto editar(long id, Lancamento item, long contaId, long categoriaId) {
+        jdbc.update("""
+            UPDATE lancamento SET descricao = ?, tipo = ?, valor = ?, vencimento = ?,
+                conta_id = ?, categoria_id = ? WHERE id = ?
+            """, item.getDescricao(), item.getTipo().name(), item.getValor(), item.getVencimento(),
+            contaId, categoriaId, id);
+        return bloquear(id);
+    }
+
+    LancamentoDto atualizarSituacao(long id, SituacaoLancamento situacao, LocalDate data) {
+        jdbc.update("UPDATE lancamento SET situacao = ?, data_liquidacao = ? WHERE id = ?",
+            situacao.name(), data, id);
+        return bloquear(id);
+    }
+
     private LancamentoDto ler(ResultSet rs, int linha) throws SQLException {
         return new LancamentoDto(rs.getLong("id"), rs.getString("descricao"),
             TipoLancamento.valueOf(rs.getString("tipo")), rs.getBigDecimal("valor"),

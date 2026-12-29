@@ -103,27 +103,16 @@ public class Lancamento {
     }
 
     public void quitar(LocalDate dataLiquidacao) {
-        if (situacao == SituacaoLancamento.QUITADO) {
-            throw new IllegalStateException("O lançamento já está quitado.");
-        }
-        if (dataLiquidacao == null || dataLiquidacao.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Informe uma data de liquidação até hoje.");
-        }
-        if (conta != null && dataLiquidacao.isBefore(conta.getDataReferencia())) {
-            throw new IllegalArgumentException("A liquidação deve ser a partir da referência da conta.");
-        }
-
+        situacao = situacao.quitar(dataLiquidacao, conta == null ? null : conta.getDataReferencia());
         this.dataLiquidacao = dataLiquidacao;
-        this.situacao = SituacaoLancamento.QUITADO;
     }
 
     public void reverterQuitacao() {
-        if (situacao != SituacaoLancamento.QUITADO) {
-            throw new IllegalStateException("Somente um lançamento quitado pode ter a quitação revertida.");
-        }
-
-        this.dataLiquidacao = null;
-        this.situacao = SituacaoLancamento.PENDENTE;
+        situacao = situacao.reverter();
+        dataLiquidacao = null;
     }
 
+    public void cancelar() {
+        situacao = situacao.cancelar();
+    }
 }

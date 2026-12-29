@@ -26,6 +26,40 @@ class LancamentoController {
         return service.criar(novo);
     }
 
+    record Quitacao(java.time.LocalDate dataLiquidacao) {}
+
+    @PutMapping("/{id}")
+    LancamentoDto editar(@PathVariable("id") long id, @RequestBody LancamentoDto.Novo novo) {
+        return service.editar(id, novo);
+    }
+
+    @PostMapping("/{id}/quitacao")
+    LancamentoDto quitar(@PathVariable("id") long id, @RequestBody Quitacao dados) {
+        return service.quitar(id, dados.dataLiquidacao());
+    }
+
+    @DeleteMapping("/{id}/quitacao")
+    LancamentoDto reverter(@PathVariable("id") long id) {
+        return service.reverter(id);
+    }
+
+    @PostMapping("/{id}/cancelamento")
+    LancamentoDto cancelar(@PathVariable("id") long id) {
+        return service.cancelar(id);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    Map<String, String> conflito(IllegalStateException erro) {
+        return Map.of("erro", erro.getMessage());
+    }
+
+    @ExceptionHandler(java.util.NoSuchElementException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    Map<String, String> ausente(java.util.NoSuchElementException erro) {
+        return Map.of("erro", erro.getMessage());
+    }
+
     @GetMapping
     List<LancamentoDto> listar(@RequestParam(name = "mes", defaultValue = "") String mes) {
         return service.listar(YearMonth.parse(mes));

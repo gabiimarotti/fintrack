@@ -29,8 +29,16 @@ public class LancamentoTest {
             lancamento.quitar(dataReal);
             conferir(lancamento.getSituacao() == SituacaoLancamento.QUITADO);
             conferir(dataReal.equals(lancamento.getDataLiquidacao()));
+            esperarErro(IllegalStateException.class, lancamento::cancelar);
             esperarErro(IllegalStateException.class, () -> lancamento.quitar(LocalDate.now()));
             conferir(dataReal.equals(lancamento.getDataLiquidacao()));
+            lancamento.reverterQuitacao();
+            lancamento.cancelar();
+            conferir(lancamento.getSituacao() == SituacaoLancamento.CANCELADO);
+            conferir(lancamento.getDataLiquidacao() == null);
+            esperarErro(IllegalStateException.class, lancamento::cancelar);
+            esperarErro(IllegalStateException.class, lancamento::reverterQuitacao);
+            esperarErro(IllegalStateException.class, () -> lancamento.quitar(dataReal));
         }
         esperarErro(IllegalArgumentException.class, () -> new Lancamento(
             "Exemplo", TipoLancamento.DESPESA, BigDecimal.ZERO, LocalDate.now()

@@ -161,12 +161,16 @@ function showRows(target, rows) {
     );
   for (const item of rows) {
     const credit = item.tipo === "RECEITA";
-    const row = node("div", "", credit ? "row green" : "row");
+    const row = node("button", "", credit ? "row entry green" : "row entry");
+    row.onclick = () => details(item);
+    const late = item.situacao === "PENDENTE" && item.vencimento < today;
+    row.classList.toggle("late", late);
+    row.classList.toggle("cancelled", item.situacao === "CANCELADO");
     const badge = node("i", "", "badge");
     badge.innerHTML = icon(credit ? "up" : "down");
     const info = node("div", item.descricao, "info");
     const status = {
-      PENDENTE: "Pendente",
+      PENDENTE: late ? "Atrasado" : "Pendente",
       QUITADO: credit ? "Recebido" : "Pago",
       CANCELADO: "Cancelado",
     };
@@ -279,7 +283,148 @@ function openPanel(key, index) {
   }
   dialog.showModal();
 }
-function setupEntry(form) {
+function action(label, callback, css = "") {
+  const button = node("button", label, css);
+  button.type = "button";
+  button.onclick = callback;
+  content.append(button);
+}
+
+function details(item, created = false) {
+  const credit = item.tipo === "RECEITA";
+  const operation = credit ? "recebimento" : "pagamento";
+  const date = (value) => value.split("-").reverse().join("/");
+  const account = panel.contas.find((c) => c.id === item.contaId);
+  $("#title").textContent = created
+    ? "Lançamento salvo"
+    : "Detalhes do lançamento";
+  content.replaceChildren();
+  const summary = node("div", "", "summary");
+  summary.append(
+    node("h3", item.descricao),
+    node("strong", money(item.valor)),
+    node("p", [account?.nome, category(item.categoriaId)].join(" • ")),
+    node("p", "Vencimento em " + date(item.vencimento)),
+  );
+  content.append(summary);
+  if (item.situacao === "PENDENTE") {
+    if (created)
+      content.append(node("p", "Deseja confirmar o " + operation + "?"));
+    action(
+      "Confirmar " + operation,
+      () => confirmAction(item, "quitar"),
+      "primary",
+    );
+    if (created) action("Manter pendente", () => dialog.close());
+    else {
+      action("Editar lançamento", () => {
+        $("#title").textContent = "Editar lançamento";
+        content.replaceChildren($("#novo").content.cloneNode(true));
+        setupEntry($("dialog form"), item);
+      });
+      action(
+        "Cancelar lançamento",
+        () => confirmAction(item, "cancelar"),
+        "danger",
+      );
+    }
+  } else if (item.situacao === "QUITADO") {
+    content.append(
+      node(
+        "p",
+        (credit ? "Recebido em " : "Pago em ") + date(item.dataLiquidacao),
+      ),
+    );
+    action("Reverter quitação", () => confirmAction(item, "reverter"));
+  } else
+    content.append(node("p", "Lançamento cancelado. Mantido no histórico."));
+  if (!dialog.open) dialog.showModal();
+}
+
+function confirmAction(item, kind) {
+  const paying = kind === "quitar";
+  const cancel = kind === "cancelar";
+  const operation = item.tipo === "RECEITA" ? "recebimento" : "pagamento";
+  const label = paying
+    ? "Confirmar " + operation
+    : cancel
+      ? "Confirmar cancelamento"
+      : "Confirmar reversão";
+  $("#title").textContent = label;
+  content.replaceChildren($(".summary"));
+  const form = node("form", "");
+  if (paying) {
+    const field = node("label", "Data real do " + operation);
+    const input = node("input", "");
+    input.type = "date";
+    input.name = "dataLiquidacao";
+    input.required = true;
+    input.max = input.value = today;
+    field.append(input);
+    form.append(field);
+  } else {
+    form.append(
+      node(
+        "p",
+        cancel
+          ? "O lançamento ficará no histórico, fora dos totais. O cancelamento é definitivo."
+          : "O lançamento voltará a pendente e sairá dos totais realizados. A reversão não movimenta dinheiro no banco.",
+      ),
+    );
+  }
+  const error = node("p", "");
+  error.role = "alert";
+  form.append(error, node("button", label, "primary"));
+  content.append(form);
+  action("Voltar", () => details(item));
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    save(
+      form,
+      "/" + item.id + (cancel ? "/cancelamento" : "/quitacao"),
+      kind === "reverter" ? "DELETE" : "POST",
+      paying ? Object.fromEntries(new FormData(form)) : undefined,
+      paying
+        ? "Quitação confirmada."
+        : cancel
+          ? "Lançamento cancelado."
+          : "Quitação revertida.",
+    );
+  };
+}
+
+async function save(form, path, method, data, message) {
+  if (form.querySelector("button").disabled) return;
+  const buttons = dialog.querySelectorAll("button");
+  buttons.forEach((button) => (button.disabled = true));
+  dialog.oncancel = (e) => e.preventDefault();
+  try {
+    const item = await request("/api/lancamentos" + path, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    month.value = item.vencimento.slice(0, 7);
+    $("#filter").value = "";
+    location.hash = "extrato";
+    await load();
+    if (!path) details(item, true);
+    else {
+      dialog.close();
+      notify(message);
+    }
+  } catch (error) {
+    form.querySelector("p[role=alert]").textContent =
+      error instanceof TypeError
+        ? "Falha na conexão. Confira o extrato antes de tentar novamente."
+        : error.message;
+  } finally {
+    buttons.forEach((button) => (button.disabled = false));
+    dialog.oncancel = null;
+  }
+}
+
+function setupEntry(form, item) {
   const fields = form.elements;
   fields.vencimento.value =
     month.value === today.slice(0, 7) ? today : month.value + "-01";
@@ -297,7 +442,15 @@ function setupEntry(form) {
       fields.categoriaId,
       panel.categorias.filter((c) => c.tipo === fields.tipo.value),
     );
+  if (item) {
+    fields.tipo.value = item.tipo;
+    fields.descricao.value = item.descricao;
+    fields.valor.value = item.valor.toFixed(2).replace(".", ",");
+    fields.vencimento.value = item.vencimento;
+    fields.contaId.value = item.contaId;
+  }
   fields.tipo.onchange();
+  if (item) fields.categoriaId.value = item.categoriaId;
   form.onsubmit = async (event) => {
     event.preventDefault();
     const button = form.querySelector("button");
@@ -306,29 +459,13 @@ function setupEntry(form) {
     data.valor = data.valor.replace(",", ".");
     data.contaId = Number(data.contaId);
     data.categoriaId = Number(data.categoriaId);
-    button.disabled = $("#close").disabled = true;
-    dialog.oncancel = (e) => e.preventDefault();
-    try {
-      await request("/api/lancamentos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      dialog.close();
-      month.value = data.vencimento.slice(0, 7);
-      $("#filter").value = "";
-      location.hash = "extrato";
-      notify("Lançamento salvo como pendente.");
-      await load();
-    } catch (error) {
-      form.querySelector("p").textContent =
-        error instanceof TypeError
-          ? "Falha na conexão. Confira o extrato antes de tentar novamente."
-          : error.message;
-    } finally {
-      button.disabled = $("#close").disabled = false;
-      dialog.oncancel = null;
-    }
+    await save(
+      form,
+      item ? "/" + item.id : "",
+      item ? "PUT" : "POST",
+      data,
+      "Lançamento atualizado.",
+    );
   };
 }
 document

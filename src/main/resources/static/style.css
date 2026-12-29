@@ -552,3 +552,44 @@ form select {
     display: block;
   }
 }
+.entry {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+}
+.entry.green {
+  color: #098664;
+}
+.entry:hover {
+  background: #f3f8fc;
+}
+.entry:after {
+  content: "›";
+  color: #607087;
+  font-size: 20px;
+}
+.late small,
+.danger {
+  color: #ac3424;
+}
+.cancelled b {
+  text-decoration: line-through;
+  color: #607087;
+}
+.summary {
+  background: #f4f7fa;
+  border-radius: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+.summary strong {
+  display: block;
+  font-size: 24px;
+  margin: 6px 0;
+}
+#content > button:not(.goal) {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 42px;
+}

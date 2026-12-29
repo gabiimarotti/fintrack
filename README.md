@@ -2,7 +2,7 @@
 
 ## Painel web
 
-Inicie a [API local](docs/api.md) e abra http://127.0.0.1:8080/. Use o seletor de mês para consultar os dados de outubro de 2026 da demonstração. O saldo considera as contas ativas até hoje. Receitas, despesas e gráfico usam o mês da liquidação. O extrato usa o mês do vencimento. O botão + cadastra receitas e despesas pendentes. Metas, nome e preferência de visibilidade ficam neste navegador.
+Inicie a [API local](docs/api.md) e abra http://127.0.0.1:8080/. Use o seletor de mês para consultar os dados de outubro de 2026 da demonstração. O saldo considera as contas ativas até hoje. Receitas, despesas e gráfico usam o mês da liquidação. O extrato usa o mês do vencimento. O botão + cadastra receitas e despesas pendentes. Abra uma linha do extrato para editar, quitar, reverter ou cancelar. Para instalações anteriores, atualize a permissão de UPDATE conforme o guia da API. Metas, nome e preferência de visibilidade ficam neste navegador.
 
 Projeto de aprendizado para construir um gerenciador financeiro pessoal local com HTML, CSS, JavaScript, Java e MySQL.
 
@@ -32,7 +32,7 @@ java -cp build/classes br.com.fintrack.ContaCategoriaTest
 
 O construtor inicial de quatro argumentos foi mantido para os exercícios anteriores e marcado como obsoleto. Esses lançamentos têm conta e categoria nulas, continuam nos totais mensais e ficam fora do saldo por conta. O exemplo principal já utiliza o construtor completo. O cadastro futuro deverá exigir os vínculos e definir a migração dos registros antigos.
 
-A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. A [etapa 5](sql/README.md) inclui o modelo MySQL, dados fictícios e consultas verificadas. A etapa 6 adiciona a API Spring Boot. Cancelamento e edição serão incorporados ao ciclo de vida dos títulos.
+A implementação do domínio da etapa 4 está coberta pelos três programas de teste acima. A revisão dos conceitos com o usuário continua fazendo parte do aprendizado. A [etapa 5](sql/README.md) inclui o modelo MySQL, dados fictícios e consultas verificadas. A etapa 6 adiciona a API Spring Boot. A etapa 8 inclui edição e cancelamento de pendentes, quitação e reversão.
 
 O fluxo aprovado usa o botão **Salvar**, seguido de uma pergunta sobre confirmar o pagamento. A quitação ocorre somente na tela de confirmação, com a data real. No parcelamento, o sistema divide o valor integral pela quantidade de parcelas, preservando o total e distribuindo os centavos restantes nas primeiras parcelas.
 
