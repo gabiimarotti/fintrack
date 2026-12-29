@@ -398,6 +398,8 @@ As etapas seguem dependências técnicas e de aprendizado. Não há prazo fixo: 
 
 ### Etapa 4 Praticar o domínio em Java
 
+**Implementação em 28/12/2026:** classes Lancamento, Conta e Categoria, enums de tipo e situação, quitação e reversão, interface de repositório com implementação em memória, totais realizados mensais e saldo por conta. Os testes de lançamento, resumo mensal e conta/categoria foram executados. O construtor antigo de lançamento permanece obsoleto para compatibilidade com os exercícios iniciais. A conclusão pedagógica depende da revisão dos conceitos abaixo com o usuário.
+
 **Objetivo:** aprender orientação a objetos com as regras do FinTrack.
 
 1. Criar Lancamento, Conta, Categoria e os enums necessários, sem depender de HTTP ou MySQL.
@@ -413,6 +415,8 @@ As etapas seguem dependências técnicas e de aprendizado. Não há prazo fixo: 
 **Concluída quando:** você conseguir explicar classe, objeto, interface e responsabilidade usando o código que escreveu.
 
 ### Etapa 5 Modelar e consultar o MySQL
+
+**Próximo incremento definido em 28/12/2026:** preparar o modelo relacional de `conta`, `categoria` e `lancamento`, com identificadores, chaves estrangeiras e valores `DECIMAL(15,2)`. Criar um script de estrutura numerado, dados fictícios separados e consultas de conferência para totais mensais e saldo por conta. Os vínculos de conta e categoria serão obrigatórios no banco. Antes da execução, conferir a versão e a disponibilidade do MySQL. Validar que referências inválidas são recusadas e que os resultados SQL coincidem com os exemplos Java. A conexão Java/JDBC será o incremento seguinte, após essa validação.
 
 **Objetivo:** transformar o domínio em dados relacionais.
 
