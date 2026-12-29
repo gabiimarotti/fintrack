@@ -1,5 +1,9 @@
 # FinTrack
 
+## Painel web
+
+Inicie a [API local](docs/api.md) e abra http://127.0.0.1:8080/. Use o seletor de mês para consultar os dados de outubro de 2026 da demonstração. O saldo considera as contas ativas até hoje. Receitas, despesas e gráfico usam o mês da liquidação. O extrato usa o mês do vencimento. O botão + cadastra receitas e despesas pendentes. Metas, nome e preferência de visibilidade ficam neste navegador.
+
 Projeto de aprendizado para construir um gerenciador financeiro pessoal local com HTML, CSS, JavaScript, Java e MySQL.
 
 ## Estado atual

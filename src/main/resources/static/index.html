@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FinTrack • Minhas finanças</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="#inicio" class="brand"
+        ><svg
+          width="36"
+          height="36"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+        >
+          <path d="M2 18 13 7l8 7L33 3M25 3h8v8" />
+          <path
+            d="M5 34V23m8 11V17m8 17V21m9 13V14"
+            stroke-width="5"
+            stroke="#209ca7"
+          /></svg
+        >Fin<span>Track</span></a
+      >
+      <div class="tools">
+        <button data-open="avisos" aria-label="Pendências" id="bell"></button
+        ><button class="avatar" data-open="perfil" aria-label="Meu perfil">
+          G
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="line intro">
+        <div>
+          <h1>Olá, <span id="name">Gabi</span>! 👋</h1>
+          <p>Bom ver você no FinTrack</p>
+        </div>
+        <label class="month"
+          ><input
+            type="month"
+            id="month"
+            min="1000-01"
+            max="9999-12"
+            aria-label="Mês de referência"
+        /></label>
+      </div>
+      <div id="error" role="alert" hidden>
+        Não foi possível carregar o mês.
+        <button id="retry">Tentar novamente</button>
+      </div>
+      <div id="dashboard">
+        <section class="hero">
+          <svg
+            viewBox="0 0 600 200"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="wave" x2="0" y2="1">
+                <stop stop-color="white" stop-opacity=".22" />
+                <stop offset="1" stop-color="white" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M130 210 Q230 125 292 151 T400 107 T492 95 T556 70 Q570 33 604 30 V210Z"
+            />
+            <path
+              d="M220 210 Q258 145 310 167 T415 129 T510 130 T604 66 V210Z"
+            />
+          </svg>
+          <div>
+            Saldo disponível hoje
+            <button id="eye" aria-label="Ocultar valores"></button>
+          </div>
+          <strong id="balance">—</strong>
+          <div class="chips">
+            <span>↑ Receitas <b id="income">—</b></span
+            ><span>↓ Despesas <b id="expense">—</b></span>
+          </div>
+          <a href="#extrato">Ver extrato detalhado　→</a>
+        </section>
+        <div class="shortcuts">
+          <button data-open="novo"><i data-icon="plus"></i>Novo gasto</button>
+          <button data-open="metas"><i data-icon="pig"></i>Metas</button>
+          <a href="#graficos"><i data-icon="chart"></i>Estatísticas</a>
+          <button data-open="categorias">
+            <i data-icon="tag"></i>Categorias
+          </button>
+        </div>
+        <div class="columns">
+          <section id="graficos">
+            <h2>Análise de gastos</h2>
+            <div class="card">
+              <div class="line">
+                <h3>Gastos por categoria</h3>
+                <span id="period"></span>
+              </div>
+              <div class="analysis">
+                <div id="donut" aria-hidden="true"></div>
+                <div id="legend"></div>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Metas de economia</h2>
+            <div class="card">
+              <div class="line">
+                <h3>Metas de poupança</h3>
+                <button data-open="metas">Ver todas</button>
+              </div>
+              <div id="goals"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section id="extrato">
+        <div class="line">
+          <h2 id="listTitle">Últimas transações</h2>
+          <select id="filter" aria-label="Filtrar por tipo">
+            <option value="">Todos os tipos</option>
+            <option value="DESPESA">Despesas</option>
+            <option value="RECEITA">Receitas</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="line">
+            <h3>Por vencimento</h3>
+            <a href="#extrato" id="more">Ver tudo</a>
+          </div>
+          <div id="rows"></div>
+        </div>
+      </section>
+    </main>
+    <nav>
+      <a href="#inicio"><i data-icon="home"></i>Início</a
+      ><a href="#extrato"><i data-icon="card"></i>Extrato</a
+      ><button class="add" data-open="novo" aria-label="Novo lançamento">
+        <i data-icon="plus"></i></button
+      ><a href="#graficos"><i data-icon="chart"></i>Gráficos</a
+      ><button data-open="perfil"><i data-icon="user"></i>Perfil</button>
+    </nav>
+    <dialog>
+      <div class="line">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Fechar">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <template id="novo">
+      <form>
+        <label
+          >Tipo<select name="tipo">
+            <option value="DESPESA">Despesa</option>
+            <option value="RECEITA">Receita</option>
+          </select></label
+        >
+        <label
+          >Descrição<input
+            name="descricao"
+            maxlength="255"
+            required
+            placeholder="Ex. Supermercado"
+        /></label>
+        <label
+          >Valor (R$)<input
+            name="valor"
+            inputmode="decimal"
+            required
+            pattern="[0-9]+([,.][0-9]{1,2})?"
+            placeholder="0,00"
+        /></label>
+        <label
+          >Vencimento<input type="date" name="vencimento" required
+        /></label>
+        <label>Conta<select name="contaId" required></select></label>
+        <label>Categoria<select name="categoriaId" required></select></label>
+        <p role="alert"></p>
+        <button class="primary">Salvar</button>
+      </form></template
+    >
+    <template id="metas"
+      ><p>Metas salvas neste navegador.</p>
+      <div id="allGoals"></div>
+      <form>
+        <label>Nome da meta<input name="nome" required maxlength="60" /></label>
+        <label
+          >Objetivo (R$)<input
+            type="number"
+            min=".01"
+            step=".01"
+            required
+            name="alvo"
+        /></label>
+        <label
+          >Já guardado (R$)<input
+            type="number"
+            min="0"
+            step=".01"
+            required
+            value="0"
+            name="atual"
+        /></label>
+        <button class="primary">Salvar meta</button>
+      </form></template
+    >
+    <template id="perfil"
+      ><form>
+        <label
+          >Nome de exibição neste navegador<input
+            name="nome"
+            required
+            maxlength="32" /></label
+        ><button class="primary">Salvar</button>
+      </form></template
+    >
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
